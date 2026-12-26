@@ -50,10 +50,19 @@ class Ros:
         if not Path(SETUP).exists():
             raise FileNotFoundError(f"ROS setup file {SETUP}")
         self.d, self.ps = folder, []
+        import fcntl
+        import tempfile
+        for dom in range(20, 100):                                               # own domain: two jobs must never share one
+            self.lock = open(Path(tempfile.gettempdir()) / f"p5_ros_domain_{dom}.lock", "w")
+            try:
+                fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                self.lock.close()
         self.log = open(folder / "nodes.log", "w")
         self.env = {k: os.environ[k] for k in ("HOME", "USER", "LANG") if k in os.environ}
         self.env |= {"PATH": os.environ.get("P5_ROS_PATH", "/usr/local/bin:/usr/bin:/bin"), "ROS_LOCALHOST_ONLY": "1",
-                     "ROS_DOMAIN_ID": str(1 + os.getpid() % 100), "ROS_LOG_DIR": str(folder / "roslog"),
+                     "ROS_DOMAIN_ID": str(dom), "ROS_LOG_DIR": str(folder / "roslog"),
                      "OMP_NUM_THREADS": "1"}
 
     def need(self, *pkgs):
@@ -92,6 +101,7 @@ class Ros:
             while time.time() < end and any(p.poll() is None for p in self.ps):
                 time.sleep(0.2)
         self.log.close()
+        self.lock.close()
 
 
 def params(folder, node, d):
