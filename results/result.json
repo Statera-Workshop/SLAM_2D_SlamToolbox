@@ -1,0 +1,17 @@
+{
+ "name": "rosb_slam_toolbox",
+ "group": "NAV_N",
+ "stage": "S-run",
+ "verdict": "pass",
+ "reason": "below odometry alone",
+ "metric": "online position RMSE m (lower is better)",
+ "value": 0.1073,
+ "chance": 1.3948,
+ "first10_loss": null,
+ "last10_loss": null,
+ "gpu_h": 0.013,
+ "gpu": "-1",
+ "seed": 777,
+ "date": "2026-12-26 08:56",
+ "notes": "SLAM Toolbox (Macenski & Jambrecic 2021), ROS 2 Humble package, synchronous mapping node; 87 s run, 50 m driven, 867 scans, output for 1.00 of the scans, largest error 0.23 m, final error 0.01 m (odometry 1.55 m), replay at 2x real time; 46 s CPU; seed 777"
+}
